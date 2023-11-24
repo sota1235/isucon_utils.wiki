@@ -2,6 +2,39 @@
 
 https://github.com/matsuu/kataribe#nginx に従って編集する
 
+# 基本の設定
+
+```
+upstream app {
+  server 127.0.0.1:8080;
+  keepalive 64;
+}
+
+server {
+  listen 80;
+
+  client_max_body_size 10m;
+  root /home/isucon/private_isu/webapp/public/;
+
+  location / {
+    try_files $uri @app;
+  }
+  location ~* \.(?:ico|css|js|gif|jpe?g|png)$ {
+    try_files $uri @app;
+    expires max;
+    add_header Pragma public;
+    add_header Cache-Control "public, must-revalidate, proxy-revalidate";
+    etag off;
+  }
+  location @app {
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_pass http://app;
+  }
+}
+```
+
 # 競技終了時の推奨設定
 
 - access_logをコメントアウト
