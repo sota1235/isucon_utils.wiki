@@ -1,4 +1,6 @@
-# Ubuntu
+# コードのgit化
+
+## Ubuntu
 
 gitのinstall
 
